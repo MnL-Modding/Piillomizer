@@ -504,13 +504,8 @@ class StandaloneMLDTClient:
 
     async def validate_rom(self, ctx) -> bool:
         """Read the ROM header through the Azahar adapter directly.
-
-        Changed so that validation must succeed before any region-dependent address is used.
-        No fallbacks if it fails to find the version.
-        (Currently it seems that a na_variant_2 rom will always be turned into a na_variant_1 
-        by the mod, so I cannot confirm if that version is detecting properly if i'm wrong.
-        Vanilla 1.1 game has a different header than whats found in the bizhawk version,
-        but will keep for compatibility.)
+        Some headers of updates may be different from a Cartridge with 
+        the update and an Eshop downloaded Update. 
         """
         print("StandaloneMLDTClient: validating ROM via Azahar adapter")
         #logger.info("StandaloneMLDTClient: validating ROM via Azahar adapter")
@@ -526,11 +521,14 @@ class StandaloneMLDTClient:
 
             na_variant_1 = bytes.fromhex('07 00 00 EB 2A 10 00 EB 57 12 00 EB 45 10 00 EB 65 02 00 FA 19 10 00 EB 3A 10 00 EB 5D 0F 00 EB 5A 0F 00 EA 14 00 9F E5 14 10 9F E5 00 20 A0 E3 01 00 50 E1 04 20 80 34 FC FF FF 3A 1E FF 2F E1 A8 14 6E 00 1C 21 71 00 7C B5 15 00 0C 00 1A 00 00 29 00 90 02 D0 61 00 08 18 80 1E 0B 4B 7B 44 69 46 01 90 28 00 00 F0 BE F8 05 00 00 2C 06 D0 69 46 01 98 80 1C 01 90 00 20 00 F0 C7 F8 A5 42 02 D3 00 20 C0 43 7C BD 28 00 7C BD AB 01 00 00 00 21 01 E0 49 1C 80 1C 02 88 00 2A FA D1 08 00 70 47 FF FF 70 47 C0 46 01 C0 8F E2 1C FF 2F E1 F7 B5 00 26 75 29 10 68 00 99 14 A5 11 D0 FD F1 23 FF 00 28 02 DA 40 42 11 A5 08 E0 00 99 09 68 8A 07 01 D5 0F A5 02 E0 49 07 04 D5 0E A5 01 26 01 E0 FD F1 1C FF 00 9F 00 24 24 37 04 E0 FD F1 22 EF 30 31 39 55 64 1C 00 28 F8 D1 00 98 33 00')
             na_variant_2 = bytes.fromhex('07 00 00 EB 2A 10 00 EB 57 12 00 EB 45 10 00 EB 65 02 00 FA 19 10 00 EB 3A 10 00 EB 5D 0F 00 EB 5A 0F 00 EA 14 00 9F E5 14 10 9F E5 00 20 A0 E3 01 00 50 E1 04 20 80 34 FC FF FF 3A 1E FF 2F E1 A8 14 6E 00 24 21 71 00 7C B5 15 00 0C 00 1A 00 00 29 00 90 02 D0 61 00 08 18 80 1E 0B 4B 7B 44 69 46 01 90 28 00 00 F0 BE F8 05 00 00 2C 06 D0 69 46 01 98 80 1C 01 90 00 20 00 F0 C7 F8 A5 42 02 D3 00 20 C0 43 7C BD 28 00 7C BD AB 01 00 00 00 21 01 E0 49 1C 80 1C 02 88 00 2A FA D1 08 00 70 47 FF FF 70 47 C0 46 01 C0 8F E2 1C FF 2F E1 F7 B5 00 26 75 29 10 68 00 99 14 A5 11 D0 FD F1 09 FF 00 28 02 DA 40 42 11 A5 08 E0 00 99 09 68 8A 07 01 D5 0F A5 02 E0 49 07 04 D5 0E A5 01 26 01 E0 FD F1 02 FF 00 9F 00 24 24 37 04 E0 FD F1 08 EF 30 31 39 55 64 1C 00 28 F8 D1 00 98 33 00')
-            na_variant_3 = bytes.fromhex('07 00 00 eb 2a 10 00 eb 57 12 00 eb 45 10 00 eb 65 02 00 fa 19 10 00 eb 3a 10 00 eb 5d 0f 00 eb 5a 0f 00 ea 14 00 9f e5 14 10 9f e5 00 20 a0 e3 01 00 50 e1 04 20 80 34 fc ff ff 3a 1e ff 2f e1 a8 14 6e 00 1c 21 71 00 7c b5 15 00 0c 00 1a 00 00 29 00 90 02 d0 61 00 08 18 80 1e 0b 4b 7b 44 69 46 01 90 28 00 00 f0 be f8 05 00 00 2c 06 d0 69 46 01 98 80 1c 01 90 00 20 00 f0 c7 f8 a5 42 02 d3 00 20 c0 43 7c bd 28 00 7c bd ab 01 00 00 00 21 01 e0 49 1c 80 1c 02 88 00 2a fa d1 08 00 70 47 ff ff 70 47 c0 46 01 c0 8f e2 1c ff 2f e1 f7 b5 00 26 75 29 10 68 00 99 14 a5 11 d0 fd f1 a1 ff 00 28 02 da 40 42 11 a5 08 e0 00 99 09 68 8a 07 01 d5 0f a5 02 e0 49 07 04 d5 0e a5 01 26 01 e0 fd f1 9a ff 00 9f 00 24 24 37 04 e0 fd f1 a0 ef 30 31 39 55 64 1c 00 28 f8 d1 00 98 33 00') #Just incase the patched game does have this header.
+            na_variant_3 = bytes.fromhex('07 00 00 eb 2a 10 00 eb 57 12 00 eb 45 10 00 eb 65 02 00 fa 19 10 00 eb 3a 10 00 eb 5d 0f 00 eb 5a 0f 00 ea 14 00 9f e5 14 10 9f e5 00 20 a0 e3 01 00 50 e1 04 20 80 34 fc ff ff 3a 1e ff 2f e1 a8 14 6e 00 1c 21 71 00 7c b5 15 00 0c 00 1a 00 00 29 00 90 02 d0 61 00 08 18 80 1e 0b 4b 7b 44 69 46 01 90 28 00 00 f0 be f8 05 00 00 2c 06 d0 69 46 01 98 80 1c 01 90 00 20 00 f0 c7 f8 a5 42 02 d3 00 20 c0 43 7c bd 28 00 7c bd ab 01 00 00 00 21 01 e0 49 1c 80 1c 02 88 00 2a fa d1 08 00 70 47 ff ff 70 47 c0 46 01 c0 8f e2 1c ff 2f e1 f7 b5 00 26 75 29 10 68 00 99 14 a5 11 d0 fd f1 a1 ff 00 28 02 da 40 42 11 a5 08 e0 00 99 09 68 8a 07 01 d5 0f a5 02 e0 49 07 04 d5 0e a5 01 26 01 e0 fd f1 9a ff 00 9f 00 24 24 37 04 e0 fd f1 a0 ef 30 31 39 55 64 1c 00 28 f8 d1 00 98 33 00') #This header is from the Eshop version of NA 1.1
             pal_variant_1 = bytes.fromhex('07 00 00 EB 2A 10 00 EB 57 12 00 EB 45 10 00 EB 65 02 00 FA 19 10 00 EB 3A 10 00 EB 5D 0F 00 EB 5A 0F 00 EA 14 00 9F E5 14 10 9F E5 00 20 A0 E3 01 00 50 E1 04 20 80 34 FC FF FF 3A 1E FF 2F E1 A8 24 6E 00 1C 31 71 00 7C B5 15 00 0C 00 1A 00 00 29 00 90 02 D0 61 00 08 18 80 1E 0B 4B 7B 44 69 46 01 90 28 00 00 F0 BE F8 05 00 00 2C 06 D0 69 46 01 98 80 1C 01 90 00 20 00 F0 C7 F8 A5 42 02 D3 00 20 C0 43 7C BD 28 00 7C BD AB 01 00 00 00 21 01 E0 49 1C 80 1C 02 88 00 2A FA D1 08 00 70 47 FF FF 70 47 C0 46 01 C0 8F E2 1C FF 2F E1 F7 B5 00 26 75 29 10 68 00 99 14 A5 11 D0 FD F1 FB FE 00 28 02 DA 40 42 11 A5 08 E0 00 99 09 68 8A 07 01 D5 0F A5 02 E0 49 07 04 D5 0E A5 01 26 01 E0 FD F1 F4 FE 00 9F 00 24 24 37 04 E0 FD F1 FA EE 30 31 39 55 64 1C 00 28 F8 D1 00 98 33 00')
+            pal_variant_2 = bytes.fromhex('07 00 00 eb 2a 10 00 eb 57 12 00 eb 45 10 00 eb 65 02 00 fa 19 10 00 eb 3a 10 00 eb 5d 0f 00 eb 5a 0f 00 ea 14 00 9f e5 14 10 9f e5 00 20 a0 e3 01 00 50 e1 04 20 80 34 fc ff ff 3a 1e ff 2f e1 a8 14 6e 00 1c 21 71 00 7c b5 15 00 0c 00 1a 00 00 29 00 90 02 d0 61 00 08 18 80 1e 0b 4b 7b 44 69 46 01 90 28 00 00 f0 be f8 05 00 00 2c 06 d0 69 46 01 98 80 1c 01 90 00 20 00 f0 c7 f8 a5 42 02 d3 00 20 c0 43 7c bd 28 00 7c bd ab 01 00 00 00 21 01 e0 49 1c 80 1c 02 88 00 2a fa d1 08 00 70 47 ff ff 70 47 c0 46 01 c0 8f e2 1c ff 2f e1 f7 b5 00 26 75 29 10 68 00 99 14 a5 11 d0 fd f1 3b ff 00 28 02 da 40 42 11 a5 08 e0 00 99 09 68 8a 07 01 d5 0f a5 02 e0 49 07 04 d5 0e a5 01 26 01 e0 fd f1 34 ff 00 9f 00 24 24 37 04 e0 fd f1 3a ef 30 31 39 55 64 1c 00 28 f8 d1 00 98 33 00') #This header is from the Eshop version of PAL 1.1
+            pal_variant_3 = bytes.fromhex('07 00 00 eb 2a 10 00 eb 57 12 00 eb 45 10 00 eb 65 02 00 fa 19 10 00 eb 3a 10 00 eb 5d 0f 00 eb 5a 0f 00 ea 14 00 9f e5 14 10 9f e5 00 20 a0 e3 01 00 50 e1 04 20 80 34 fc ff ff 3a 1e ff 2f e1 a8 14 6e 00 24 21 71 00 7c b5 15 00 0c 00 1a 00 00 29 00 90 02 d0 61 00 08 18 80 1e 0b 4b 7b 44 69 46 01 90 28 00 00 f0 be f8 05 00 00 2c 06 d0 69 46 01 98 80 1c 01 90 00 20 00 f0 c7 f8 a5 42 02 d3 00 20 c0 43 7c bd 28 00 7c bd ab 01 00 00 00 21 01 e0 49 1c 80 1c 02 88 00 2a fa d1 08 00 70 47 ff ff 70 47 c0 46 01 c0 8f e2 1c ff 2f e1 f7 b5 00 26 75 29 10 68 00 99 14 a5 11 d0 fd f1 c3 fe 00 28 02 da 40 42 11 a5 08 e0 00 99 09 68 8a 07 01 d5 0f a5 02 e0 49 07 04 d5 0e a5 01 26 01 e0 fd f1 bc fe 00 9f 00 24 24 37 04 e0 fd f1 c2 ee 30 31 39 55 64 1c 00 28 f8 d1 00 98 33 00') #Cartridge version of PAL 1.1
 
             na_offset = AZAHAR_RAM_OFFSETS[TITLE_IDS["E"]]
             pal_offset = AZAHAR_RAM_OFFSETS[TITLE_IDS["P"]]
+            pal2_offset = PAL_1_1_RAM_OFFSET
             detected_title_id = getattr(ctx, "title_id", TITLE_IDS["E"])
             fallback_offset = AZAHAR_RAM_OFFSETS.get(detected_title_id, na_offset)
 
@@ -557,6 +555,12 @@ class StandaloneMLDTClient:
                 self.death_link_real_val = pal_real_val
                 #logger.info("StandaloneMLDTClient.validate_rom: matched PAL ROM header -> ram_offset=%#x", self.ram_offset)
                 print(f"StandaloneMLDTClient.validate_rom: matched PAL ROM header -> ram_offset={self.ram_offset} deathlink_ram_offset={self.deathlink_ram_offset}")
+            elif rom_info in (pal_variant_2, pal_variant_3):
+                self.ram_offset = pal2_offset
+                self.deathlink_ram_offset = pal_deathlink_offset
+                self.death_link_dream_val = pal_dream_val
+                self.death_link_real_val = pal_real_val
+                print(f"StandaloneMLDTClient.validate_rom: matched PAL 1.1 ROM header -> ram_offset={self.ram_offset} deathlink_ram_offset={self.deathlink_ram_offset}")                
             else:
                 print(f"StandaloneMLDTClient.validate_rom: ROM header did not match a known MLDT signature; waiting for confirmation; first64={rom_info[:64].hex()}")
                 return False
@@ -1097,6 +1101,8 @@ AZAHAR_RAM_OFFSETS = {
     TITLE_IDS["E"]: 0x6e7cd0,
     TITLE_IDS["P"]: 0x6E8CD0,
 }
+
+PAL_1_1_RAM_OFFSET = 0x6E7CD0 #The pal 1.1 equivalent in Bizhawk may be 0x07609CD0
 
 
 DEATHLINK_RAM_OFFSETS = {
